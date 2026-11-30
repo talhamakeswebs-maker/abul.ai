@@ -93,6 +93,20 @@ header{height:68px;padding:0 28px;border-bottom:1px solid var(--line);display:fl
 .credit span{color:#74766e;font-weight:600}
 .hidden{display:none!important}
 @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171916;--surface:#20231f;--line:#343832;--text:#eceee8;--muted:#a0a59b;--accent:#a7c4ad}
+:root[data-theme="dark"] .portrait,:root[data-theme="dark"] .avatar{background:#30372f;color:#c1d8c5}
+:root[data-theme="dark"] .user .avatar{background:#354037;color:#d1e0d3}
+:root[data-theme="dark"] .user .bubble{background:#29332b;border-color:#29332b}
+:root[data-theme="dark"] .composer{border-color:#3a4039}
+:root[data-theme="dark"] .composer:focus-within{border-color:#839b87}
+:root[data-theme="dark"] .composer textarea::placeholder{color:#858d82}
+:root[data-theme="dark"] .pill option{background:#20231f;color:#eceee8}
+:root[data-theme="dark"] .foot-nav a{color:#a0a59b}
+:root[data-theme="dark"] .foot-nav a:hover{color:#c1d8c5}
+:root[data-theme="dark"] .credit{color:#858d82}
+:root[data-theme="dark"] .credit span{color:#b8c2b5}
+:root[data-theme="dark"] .send{background:#a7c4ad;color:#172019}
 @media(max-width:760px){.main{max-width:none;min-height:100dvh}header{height:62px;padding:0 16px}.chat{padding:22px 16px}.welcome{padding:24px 0}.welcome h1{letter-spacing:-1.5px}.composer-wrap{padding:12px 14px 17px}.site-footer{margin-top:13px}.foot-nav{gap:19px}.foot-nav a{font-size:10px}}
 </style>
 </head>
@@ -103,6 +117,7 @@ header{height:68px;padding:0 28px;border-bottom:1px solid var(--line);display:fl
 <div class="headtitle">Abul AI</div>
 <div class="controls">
 <button class="newchat" id="newChat" type="button">New chat</button>
+<button class="pill" id="themeToggle" type="button" aria-label="Switch to dark mode">Dark mode</button>
 <label class="pill"><select id="language" aria-label="Language"><option value="both">বাংলা + English</option><option value="bn">বাংলা</option><option value="en">English</option></select></label>
 </div>
 </header>
@@ -123,6 +138,23 @@ header{height:68px;padding:0 28px;border-bottom:1px solid var(--line);display:fl
 </main>
 </div>
 <script>
+const themeToggle=document.getElementById('themeToggle');
+const themeMeta=document.querySelector('meta[name="theme-color"]');
+function applyTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ const dark=theme==='dark';
+ themeToggle.textContent=dark?'Light mode':'Dark mode';
+ themeToggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+ if(themeMeta)themeMeta.setAttribute('content',dark?'#171916':'#f7f7f5');
+}
+let savedTheme='light';
+try{savedTheme=localStorage.getItem('abul_theme')==='dark'?'dark':'light'}catch{}
+applyTheme(savedTheme);
+themeToggle.addEventListener('click',()=>{
+ const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ applyTheme(next);
+ try{localStorage.setItem('abul_theme',next)}catch{}
+});
 const chat=document.getElementById('chat'),welcome=document.getElementById('welcome'),input=document.getElementById('prompt'),form=document.getElementById('form'),send=document.getElementById('send'),lang=document.getElementById('language');
 let history=[];
 const MALIHA_MEMORY_KEY='abul_maliha_archive_v1';
