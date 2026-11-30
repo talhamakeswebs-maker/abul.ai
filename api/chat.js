@@ -219,7 +219,7 @@ async function callModel(model, apiKey, contents, language, systemPrompt = SYSTE
         },
         contents,
         generationConfig: {
-          maxOutputTokens: 512,
+          maxOutputTokens: 2048,
           thinkingConfig: { thinkingLevel: "low" }
         }
       })
@@ -272,7 +272,7 @@ async function callGroq(apiKey, contents, language, systemPrompt = SYSTEM_PROMPT
       body: JSON.stringify({
         model: GROQ_MODEL,
         messages,
-        max_completion_tokens: 512
+        max_completion_tokens: 2048
       })
     });
 
