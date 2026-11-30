@@ -342,13 +342,13 @@ module.exports = async function handler(req, res) {
     const latest = contents[contents.length - 1].parts[0].text.toLowerCase();
 
     // Approved family fact: deterministic response avoids model ambiguity.
-    const asksAboutAriba = /(?:\bwho\s+is\s+ariba\b|\bariba\s+(?:ke|who)\b|\bwhat\s+is\s+ariba\s+to\s+talha\b|\bariba\s+(?:is\s+)?talha'?s\s+mother\b|\btalha'?s\s+mother\s+(?:is\s+)?who\b|\btalha'?s\s+mom\b|\bwho\s+is\s+talha'?s\s+(?:mom|mother)\b|আরিবা\s+কে|আরিবা\s+তালহার\s+কে|তালহার\s+মা\s+কে)/i.test(latest.trim());
+    const asksAboutAriba = /(?:\bwho\s+is\s+(?:rezwana\s+islam\s+)?ariba\b|\b(?:rezwana\s+islam\s+)?ariba\s+(?:ke|who)\b|\bwhat\s+is\s+(?:rezwana\s+islam\s+)?ariba\s+to\s+talha\b|\b(?:rezwana\s+islam\s+)?ariba\s+(?:is\s+)?talha'?s\s+(?:mother|mom)\b|\btalha'?s\s+(?:mother|mom)\s+(?:is\s+)?who\b|\bwho\s+is\s+talha'?s\s+(?:mom|mother)\b|\bwho\s+is\s+talha'?s\s+mother\b|আরিবা\s+কে|রেজওয়ানা\s+ইসলাম\s+আরিবা\s+কে|তালহার\s+মা\s+কে)/i.test(latest.trim());
     if (asksAboutAriba) {
       const aribaReply = body.language === "bn"
-        ? "আরিবা হলেন তালহার মা।"
+        ? "Rezwana Islam Ariba হলেন তালহার মা।"
         : body.language === "en"
-          ? "Ariba is Talha's mother."
-          : "Ariba hocchen Talha'r maa.";
+          ? "Rezwana Islam Ariba is Talha's mother."
+          : "Rezwana Islam Ariba hocchen Talha'r maa.";
       return res.status(200).json({ reply: aribaReply });
     }
 
