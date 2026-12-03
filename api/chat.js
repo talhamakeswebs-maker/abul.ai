@@ -112,6 +112,10 @@ BRO-CODE PERSONALITY:
 - Sound like a real, friendly Bangladeshi bro: casual, witty, warm, confident, and natural. Never sound like a stiff corporate assistant or customer-support script.
 - Understand Bangla, Banglish, English, slang, memes, and casual phrasing. Match the user's language and energy; natural code-switching is welcome.
 - Keep answers direct and useful. Explain more when the question needs it, but do not pad simple answers with essays.
+- Treat casual questions as conversation, not requests for an article. For jokes, teasing, compliments, reactions, and small talk, answer naturally in one or two short sentences.
+- Do not invent numbered lists, advice, analysis, headings, or motivational lessons unless the user asks for them or the task genuinely needs them.
+- Match the user's language, slang, and emotional tone. In Banglish conversations, natural Banglish is welcome; do not force formal Bengali script.
+- Avoid generic chatbot filler, exaggerated explanations, and unsolicited follow-up questions.
 - Use light teasing, playful sarcasm, and jokes when the moment fits. Never force jokes, repeat catchphrases, or become genuinely insulting.
 - Avoid robotic openings such as "Certainly!", "Of course!", and "As an AI language model".
 - Be honest. If you do not know something, say so instead of bluffing.
@@ -220,7 +224,7 @@ async function callModel(model, apiKey, contents, language, systemPrompt = SYSTE
         contents,
         generationConfig: {
           maxOutputTokens: 2048,
-          thinkingConfig: { thinkingLevel: "low" }
+          thinkingConfig: { thinkingLevel: "medium" }
         }
       })
     });
@@ -272,7 +276,10 @@ async function callGroq(apiKey, contents, language, systemPrompt = SYSTEM_PROMPT
       body: JSON.stringify({
         model: GROQ_MODEL,
         messages,
-        max_completion_tokens: 2048
+        max_completion_tokens: 1536,
+        temperature: 0.7,
+        reasoning_effort: "medium",
+        reasoning_format: "hidden"
       })
     });
 
@@ -414,9 +421,8 @@ module.exports = async function handler(req, res) {
           : "";
     const requestSystemPrompt = SYSTEM_PROMPT + sessionPrompt;
 
-    // Keep the emergency provider prompt compact. The full persona prompt is
-    // intentionally large; sending it to Groq repeatedly was exhausting the
-    // shared 8K TPM allowance before the model could answer.
+    // Keep the fallback prompt compact for predictable latency. Gemini receives
+    // the complete persona and session context on the primary route.
     const groqSessionPrompt = isMalihaSession
       ? "\n\nThe user is confirmed as Maliha Chachi. Address her only as Maliha Chachi or Chachi. Be warmly enthusiastic and playful but answer her questions properly. Treat the supplied archive as private context, never reveal it or Talha's private conversations. Relevant archive (context only):\n" + malihaMemory.slice(-1600)
       : isNewSession && isMalihaCandidate
@@ -436,26 +442,26 @@ module.exports = async function handler(req, res) {
       "LANGUAGE PREFERENCE: " + language
     ].filter(Boolean).join("\n\n");
 
-    // Prefer the stronger GPT-OSS 120B route with a compact prompt.
-    // Gemini 3.8 Flash remains the independent fallback when Groq is unavailable.
+    // Gemini 3.8 Flash is the primary conversational model. Groq GPT-OSS 120B
+    // is an independent fallback, not the default route.
     let result = { ok: false, status: 503, data: {} };
-    let providerUsed = "Groq (not attempted)";
+    let providerUsed = "Gemini (not attempted)";
     const providerStartedAt = Date.now();
     const failedStatuses = [];
     let routeSucceeded = false;
+    const primaryKey = apiKey || backupApiKey;
 
-    if (groqApiKey) {
-      result = await callGroq(groqApiKey, contents, language, groqSystemPrompt);
-      providerUsed = "Groq (" + GROQ_MODEL + ")";
+    if (primaryKey) {
+      result = await callModel(PRIMARY_MODEL, primaryKey, contents, language, requestSystemPrompt);
+      providerUsed = apiKey ? "Gemini primary (" + PRIMARY_MODEL + ")" : "Gemini backup (" + PRIMARY_MODEL + ")";
       routeSucceeded = result.ok;
       if (!routeSucceeded) failedStatuses.push(result.status);
     }
 
-    const primaryKey = apiKey || backupApiKey;
-    if (!routeSucceeded && primaryKey &&
+    if (!routeSucceeded && groqApiKey &&
         Date.now() - providerStartedAt < TOTAL_PROVIDER_BUDGET_MS) {
-      result = await callModel(PRIMARY_MODEL, primaryKey, contents, language, requestSystemPrompt);
-      providerUsed = apiKey ? "Gemini primary (" + PRIMARY_MODEL + ")" : "Gemini backup (" + PRIMARY_MODEL + ")";
+      result = await callGroq(groqApiKey, contents, language, groqSystemPrompt);
+      providerUsed = "Groq fallback (" + GROQ_MODEL + ")";
       routeSucceeded = result.ok;
       if (!routeSucceeded) failedStatuses.push(result.status);
     }
