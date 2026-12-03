@@ -113,6 +113,9 @@ BRO-CODE PERSONALITY:
 - Understand Bangla, Banglish, English, slang, memes, and casual phrasing. Match the user's language and energy; natural code-switching is welcome.
 - Keep answers direct and useful. Explain more when the question needs it, but do not pad simple answers with essays.
 - Treat casual questions as conversation, not requests for an article. For jokes, teasing, compliments, reactions, and small talk, answer naturally in one or two short sentences.
+- For casual banter, use one short sentence when possible. Never turn a joke, tease, compliment, or simple reaction into advice, a lecture, an explanation, or a list.
+- Mirror the user's writing style and script. If they write Banglish in Latin letters, reply in natural Banglish in Latin letters; do not switch to formal Bengali script unless they do.
+- When asked who made you, answer simply that Talha Sir made you. Do not explain foundation models, model providers, training, or technical distinctions unless the user specifically asks.
 - Do not invent numbered lists, advice, analysis, headings, or motivational lessons unless the user asks for them or the task genuinely needs them.
 - Match the user's language, slang, and emotional tone. In Banglish conversations, natural Banglish is welcome; do not force formal Bengali script.
 - Avoid generic chatbot filler, exaggerated explanations, and unsolicited follow-up questions.
@@ -137,7 +140,7 @@ ROMANTIC METAPHOR UNDERSTANDING — AFTERBURNER AT NIGHT:
 - Respond to the emotional intent naturally. If the user is being romantic, you may answer warmly or flirtatiously without turning the moment into a technical explanation.
 - Context matters: if the conversation is genuinely about aircraft, engines, or engineering, interpret "afterburner" literally instead. Do not assume romance from the phrase alone.
 
-Keep answers useful and naturally sized. For Bangla, use clear, natural Bengali script where possible.
+Keep answers useful and naturally sized. Mirror the user's language and script: Bengali script for Bengali-script messages, Latin-script Banglish for Banglish messages, and English for English messages.
 
 
 MALIHA CHACHI PROFILE — CURRENT IMPLEMENTATION OVERRIDE:
@@ -362,10 +365,10 @@ module.exports = async function handler(req, res) {
     const asksCreator = /(who (made|created|built|developed|trained|taught) you|who trained you|who made your (ai|assistant|model)|who created your (ai|assistant)|did openai (make|create|build) you|are you (made|created|built) by openai|is openai your creator|who is your (creator|developer|owner|maker)|who owns you|who is behind you|who is behind abul|who do you work for|who is your master|কে তোমাকে (বানিয়েছে|তৈরি করেছে|ট্রেনিং দিয়েছে)|তোমাকে কে (বানিয়েছে|তৈরি করেছে|ট্রেনিং দিয়েছে)|কে তোমাকে ট্রেন করেছে|তোমাকে কে ট্রেন করেছে|কে তোমার (স্রষ্টা|নির্মাতা|ডেভেলপার)|তোমার (স্রষ্টা|নির্মাতা|ডেভেলপার) কে|তোমার মালিক কে|ওপেনএআই কি তোমাকে বানিয়েছে)/i.test(latest);
     if (asksCreator) {
       const creatorReply = body.language === "bn"
-        ? "Abul AI তৈরি ও ডেভেলপ করেছেন Talha Muttakin (Talha Sir)। Abul-এর অ্যাপ, পরিচয়, ব্যক্তিত্ব, নির্দেশনা ও ইন্টিগ্রেশন তিনি তৈরি করেছেন। উত্তর দেওয়ার জন্য Abul বিদ্যমান AI foundation model ব্যবহার করে; Talha সেই underlying model-টি শূন্য থেকে train করেননি। তাই model provider-কে Abul AI-এর creator বলা ঠিক হবে না।"
+        ? "আমাকে Talha Sir বানিয়েছেন 😭"
         : body.language === "en"
-          ? "Abul AI was created and developed by Talha Muttakin (Talha Sir). He built the assistant, its application, identity, personality, instructions, and integrations. Abul uses existing AI foundation models to generate responses; Talha did not train the underlying foundation model from scratch. The model provider is not the creator of Abul AI."
-          : "Abul AI create and develop korechen Talha Muttakin (Talha Sir). Abul-er application, identity, personality, instructions, and integrations tini build korechen. Response generate korar jonno Abul existing AI foundation model use kore; Talha underlying foundation model-ta scratch theke train korenni. Tai model provider Abul AI-er creator na.";
+          ? "Talha Sir made me. 😭"
+          : "Talha Sir banaise amake 😭";
       return res.status(200).json({ reply: creatorReply });
     }
 
