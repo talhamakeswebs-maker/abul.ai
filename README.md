@@ -2,7 +2,7 @@
 
 Abul AI is a bilingual Bangla/English conversational AI for learning, discussion, problem-solving, and everyday questions.
 
-It uses the Google Gemini API for real, open-ended responses. This is not a locally trained or fine-tuned foundation model; it is an application built around a hosted language model with a custom system instruction and conversation context.
+It uses Google Gemini 3.8 Flash as its primary model, with Groq GPT-OSS 120B as an independent fallback for open-ended responses. This is not a locally trained or fine-tuned foundation model; it is an application built around a hosted language model with a custom system instruction and conversation context.
 
 ## Features
 - Real Gemini-powered chat (not a fixed FAQ)
@@ -31,7 +31,7 @@ vercel dev
 Set `GEMINI_API_KEY` in your local Vercel environment or a local `.env.local` file (do not commit that file).
 
 ## Model and limits
-The backend currently calls `gemini-2.5-flash`. Google offers a free tier for eligible models, but it has rate and usage limits. It is not unlimited; quota availability can change by account, model, and region. See [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) and [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+The backend uses `gemini-3.8-flash` as its primary model with medium thinking, and `openai/gpt-oss-120b` through Groq as a fallback. Gemini and Groq availability, free-tier limits, and pricing can change by account and region. See [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing), [Gemini models](https://ai.google.dev/gemini-api/docs/models), and [Groq supported models](https://console.groq.com/docs/models).
 
 ## Identity and response style
 Abul AI is an original AI assistant. It does not impersonate real people or imitate political speech styles. It uses a natural, contemporary conversational voice and treats historical topics with nuance, distinguishing documented facts from interpretation.
